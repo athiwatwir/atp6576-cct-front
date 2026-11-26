@@ -7,11 +7,19 @@
         <nav class="ms-1 hidden items-center gap-1 font-google-sans xl:flex">
           <NuxtLink v-for="item in links" :key="item.to" :to="item.to"
             class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-1 pe-3 ps-1 text-sm font-semibold transition"
-            :class="isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'">
-            <span class="flex h-7 w-7 items-center justify-center rounded-full" :class="item.chip">
-              <LearnIcon :name="item.icon" class="h-4 w-4" />
+            :class="[
+              item.to === '/demo'
+                ? (isActive(item.to) ? 'demo-nav demo-nav--active' : 'demo-nav')
+                : (isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'),
+            ]">
+            <span
+              class="relative flex h-7 w-7 items-center justify-center rounded-full"
+              :class="item.chip"
+            >
+              <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40" aria-hidden="true" />
+              <LearnIcon :name="item.icon" class="relative h-4 w-4" :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
             </span>
-            {{ item.label }}
+            <span :class="item.to === '/demo' ? 'demo-nav__label' : ''">{{ item.label }}</span>
           </NuxtLink>
         </nav>
 
@@ -122,11 +130,19 @@
         class="flex gap-2 overflow-x-auto pb-3 font-google-sans [scrollbar-width:none] xl:hidden [&::-webkit-scrollbar]:hidden">
         <NuxtLink v-for="item in links" :key="item.to" :to="item.to"
           class="inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 pe-3 ps-1 text-sm font-semibold transition"
-          :class="isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'">
-          <span class="flex h-7 w-7 items-center justify-center rounded-full" :class="item.chip">
-            <LearnIcon :name="item.icon" class="h-4 w-4" />
+          :class="[
+            item.to === '/demo'
+              ? (isActive(item.to) ? 'demo-nav demo-nav--active' : 'demo-nav')
+              : (isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'),
+          ]">
+          <span
+            class="relative flex h-7 w-7 items-center justify-center rounded-full"
+            :class="item.chip"
+          >
+            <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40" aria-hidden="true" />
+            <LearnIcon :name="item.icon" class="relative h-4 w-4" :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
           </span>
-          {{ item.label }}
+          <span :class="item.to === '/demo' ? 'demo-nav__label' : ''">{{ item.label }}</span>
         </NuxtLink>
       </nav>
     </div>
@@ -199,3 +215,117 @@ function isActive(path: string) {
   return route.path === path || route.path.startsWith(`${path}/`)
 }
 </script>
+
+<style scoped>
+.demo-nav {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 45%, #fae8ff 100%);
+  color: #6d28d9;
+  box-shadow: 0 0 0 1px rgb(196 181 253 / 55%), 0 4px 14px -6px rgb(139 92 246 / 45%);
+  animation: demo-nav-glow 2.8s ease-in-out infinite;
+}
+
+.demo-nav:hover {
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 45%, #f5d0fe 100%);
+  color: #5b21b6;
+}
+
+.demo-nav--active {
+  background: linear-gradient(135deg, #ddd6fe 0%, #c4b5fd 50%, #e9d5ff 100%);
+  color: #5b21b6;
+  box-shadow: 0 0 0 1px rgb(167 139 250 / 70%), 0 6px 18px -6px rgb(124 58 237 / 50%);
+}
+
+.demo-nav__icon {
+  animation: demo-nav-bounce 2.4s ease-in-out infinite;
+}
+
+.demo-nav__label {
+  animation: demo-nav-shimmer 3.2s ease-in-out infinite;
+  background: linear-gradient(90deg, #6d28d9 0%, #a855f7 40%, #db2777 55%, #6d28d9 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.demo-nav__ping {
+  animation: demo-nav-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes demo-nav-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgb(196 181 253 / 55%), 0 4px 14px -6px rgb(139 92 246 / 45%);
+    transform: translateY(0);
+  }
+
+  50% {
+    box-shadow: 0 0 0 2px rgb(167 139 250 / 75%), 0 8px 22px -4px rgb(124 58 237 / 55%);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes demo-nav-bounce {
+  0%,
+  65%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  70% {
+    transform: translateY(-2px) scale(1.12);
+  }
+
+  78% {
+    transform: translateY(1px) scale(0.96);
+  }
+
+  86% {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  93% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes demo-nav-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes demo-nav-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-nav,
+  .demo-nav__icon,
+  .demo-nav__label,
+  .demo-nav__ping {
+    animation: none;
+  }
+
+  .demo-nav__label {
+    color: #6d28d9;
+    background: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+  }
+}
+</style>

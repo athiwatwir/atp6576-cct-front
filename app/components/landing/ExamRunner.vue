@@ -20,6 +20,7 @@
           <p class="text-xs font-bold text-amber-600">{{ exam.type === 'primary_exam' ? 'ข้อสอบ' : 'แบบทดสอบในคอร์ส' }}</p>
           <h1 class="mt-1 text-2xl font-extrabold text-slate-900">{{ exam.name }}</h1>
           <p v-if="exam.description" class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ exam.description }}</p>
+          <img v-if="exam.description_image_url" :src="exam.description_image_url" alt="รูปประกอบรายละเอียดข้อสอบ" class="mt-4 max-h-72 w-auto rounded-2xl ring-1 ring-amber-100">
           <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-100">
               <dt class="text-xs text-slate-500">จำนวนข้อ</dt>
@@ -218,9 +219,21 @@
                 </li>
               </ul>
               <p v-if="!question.selected_choice_id" class="mt-2 text-xs font-semibold text-slate-400">ไม่ได้ตอบข้อนี้</p>
-              <p v-if="question.explanation" class="mt-3 whitespace-pre-line rounded-2xl bg-sky-50 px-4 py-3 text-sm text-slate-700">
-                <span class="font-bold text-sky-700">คำอธิบาย:</span> {{ question.explanation }}
-              </p>
+              <div
+                v-if="question.explanation || question.explanation_image_url"
+                class="mt-3 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-slate-700"
+              >
+                <p v-if="question.explanation" class="whitespace-pre-line">
+                  <span class="font-bold text-sky-700">คำอธิบาย:</span> {{ question.explanation }}
+                </p>
+                <p v-else class="font-bold text-sky-700">คำอธิบาย</p>
+                <img
+                  v-if="question.explanation_image_url"
+                  :src="question.explanation_image_url"
+                  alt="รูปประกอบคำอธิบายเฉลย"
+                  class="mt-3 max-h-72 w-auto rounded-2xl ring-1 ring-sky-100"
+                >
+              </div>
             </li>
           </ol>
         </div>
@@ -314,6 +327,7 @@ interface ExamInfo {
   slug: string
   name: string
   description: string | null
+  description_image_url: string | null
   type: string
   duration_minutes: number | null
   passing_score: number | null
@@ -349,6 +363,7 @@ interface RunningAttempt extends AttemptSummary {
 
 interface ReviewQuestion extends ExamQuestion {
   explanation: string | null
+  explanation_image_url: string | null
   selected_choice_id: number | null
   correct_choice_id: number | null
   is_correct: boolean
