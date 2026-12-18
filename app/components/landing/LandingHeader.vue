@@ -12,12 +12,11 @@
                 ? (isActive(item.to) ? 'demo-nav demo-nav--active' : 'demo-nav')
                 : (isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'),
             ]">
-            <span
-              class="relative flex h-7 w-7 items-center justify-center rounded-full"
-              :class="item.chip"
-            >
-              <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40" aria-hidden="true" />
-              <LearnIcon :name="item.icon" class="relative h-4 w-4" :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
+            <span class="relative flex h-7 w-7 items-center justify-center rounded-full" :class="item.chip">
+              <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40"
+                aria-hidden="true" />
+              <LearnIcon :name="item.icon" class="relative h-4 w-4"
+                :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
             </span>
             <span :class="item.to === '/demo' ? 'demo-nav__label' : ''">{{ item.label }}</span>
           </NuxtLink>
@@ -31,7 +30,7 @@
             <span class="hidden sm:inline">รายการที่เลือก</span>
             <span v-if="count"
               class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-xs text-white">{{
-              count }}</span>
+                count }}</span>
           </NuxtLink>
           <template v-if="loggedIn">
             <div class="relative" v-click-outside="closeClassroom">
@@ -98,7 +97,7 @@
                 <p v-if="user?.name" class="truncate px-3 py-2 text-xs font-semibold text-slate-400">{{ user.name }}</p>
                 <button type="button" role="menuitem"
                   class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700"
-                  @click="openProfile">
+                  @click="openClassroom('/home')">
                   <LearnIcon name="profile" class="h-4 w-4" />
                   โปรไฟล์
                 </button>
@@ -135,12 +134,11 @@
               ? (isActive(item.to) ? 'demo-nav demo-nav--active' : 'demo-nav')
               : (isActive(item.to) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'),
           ]">
-          <span
-            class="relative flex h-7 w-7 items-center justify-center rounded-full"
-            :class="item.chip"
-          >
-            <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40" aria-hidden="true" />
-            <LearnIcon :name="item.icon" class="relative h-4 w-4" :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
+          <span class="relative flex h-7 w-7 items-center justify-center rounded-full" :class="item.chip">
+            <span v-if="item.to === '/demo'" class="demo-nav__ping absolute inset-0 rounded-full bg-violet-400/40"
+              aria-hidden="true" />
+            <LearnIcon :name="item.icon" class="relative h-4 w-4"
+              :class="item.to === '/demo' ? 'demo-nav__icon' : ''" />
           </span>
           <span :class="item.to === '/demo' ? 'demo-nav__label' : ''">{{ item.label }}</span>
         </NuxtLink>
@@ -253,6 +251,7 @@ function isActive(path: string) {
 }
 
 @keyframes demo-nav-glow {
+
   0%,
   100% {
     box-shadow: 0 0 0 1px rgb(196 181 253 / 55%), 0 4px 14px -6px rgb(139 92 246 / 45%);
@@ -266,6 +265,7 @@ function isActive(path: string) {
 }
 
 @keyframes demo-nav-bounce {
+
   0%,
   65%,
   100% {
@@ -290,6 +290,7 @@ function isActive(path: string) {
 }
 
 @keyframes demo-nav-shimmer {
+
   0%,
   100% {
     background-position: 0% 50%;
@@ -314,6 +315,7 @@ function isActive(path: string) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .demo-nav,
   .demo-nav__icon,
   .demo-nav__label,

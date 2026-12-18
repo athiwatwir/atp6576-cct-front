@@ -5,6 +5,24 @@
     <PageLoading v-if="!user" message="กำลังโหลดห้องเรียน..." />
 
     <template v-else>
+      <nav class="grid gap-3 sm:grid-cols-3" aria-label="เมนูห้องเรียน">
+        <NuxtLink
+          v-for="item in homeMenus"
+          :key="item.to"
+          :to="item.to"
+          class="group flex items-center gap-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-blue-200"
+        >
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" :class="item.chip">
+            <LearnIcon :name="item.icon" class="h-5 w-5" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-extrabold text-slate-900 group-hover:text-blue-700">{{ item.label }}</span>
+            <span class="mt-0.5 block text-xs text-slate-500">{{ item.caption }}</span>
+          </span>
+          <LearnIcon name="arrow" class="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+        </NuxtLink>
+      </nav>
+
       <div v-if="expiringSoon.length"
         class="flex flex-wrap items-center gap-3 rounded-3xl bg-gradient-to-r from-rose-50 to-amber-50 p-4 ring-1 ring-rose-100">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm"
@@ -161,10 +179,17 @@
 import type { ClassroomItem } from '@/composables/useAuth'
 import type { CatalogItem } from '@/composables/useCart'
 
+definePageMeta({ layout: 'learn' })
 useHead({ title: 'ห้องเรียนของฉัน | ClickClass Tutor' })
 
 const { user, classroom, fetchUser } = useAuth()
 const { fetchAll } = useStorefront()
+
+const homeMenus = [
+  { label: 'คอร์สเรียน', caption: 'เลือกคอร์สเพิ่มหรือต่ออายุ', to: '/courses', icon: 'course' as const, chip: 'bg-sky-100 text-sky-600' },
+  { label: 'ประวัติการสั่งซื้อ', caption: 'ดูสถานะคอร์สและหนังสือทั้งหมด', to: '/orders', icon: 'receipt' as const, chip: 'bg-emerald-100 text-emerald-600' },
+  { label: 'โปรไฟล์', caption: 'แก้ไขข้อมูลบัญชีของฉัน', to: '/profile', icon: 'profile' as const, chip: 'bg-violet-100 text-violet-600' },
+]
 
 onMounted(() => {
   fetchUser()

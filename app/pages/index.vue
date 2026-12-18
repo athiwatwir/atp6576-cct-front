@@ -53,17 +53,18 @@
       </NuxtLink>
     </section>
 
-    <section id="courses" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
-      <CatalogGrid title="คอร์สเรียน" description="คอร์สที่เปิดขายทั้งหมด" :items="courses"
-        :pending="catalogPending" :failed="catalogFailed" purchasable heading="h2" icon="course"
-        chip="bg-blue-100 text-blue-600" :columns="3" />
-    </section>
-
     <section id="curriculums" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
       <CatalogGrid title="หลักสูตร" description="หลักสูตรแพ็กเกจที่เปิดขาย" :items="curriculums"
         :pending="catalogPending" :failed="catalogFailed" purchasable heading="h2" icon="course"
         chip="bg-sky-100 text-sky-600" :columns="3" />
     </section>
+
+    <section id="courses" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+      <CatalogGrid title="คอร์สเรียน" description="คอร์สที่เปิดขายทั้งหมด" :items="courses" :pending="catalogPending"
+        :failed="catalogFailed" purchasable heading="h2" icon="course" chip="bg-blue-100 text-blue-600" :columns="3" />
+    </section>
+
+
 
     <section id="exams" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
       <CatalogGrid title="ข้อสอบ" description="ข้อสอบที่เปิดขายแยกจากคอร์ส" :items="exams" :pending="examsPending"
