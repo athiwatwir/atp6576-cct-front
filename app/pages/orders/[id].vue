@@ -196,17 +196,30 @@
         </p>
 
         <div class="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-          <h2 class="font-extrabold text-slate-900">เลือกวิธีชำระเงิน</h2>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-extrabold text-slate-900">{{ choosingMethod ? 'เลือกวิธีชำระเงิน' : 'ชำระเงิน' }}</h2>
+            <button
+              v-if="!choosingMethod && selectedOption"
+              type="button"
+              class="rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-200"
+              @click="changeMethod"
+            >
+              เปลี่ยนวิธีชำระเงิน
+            </button>
+          </div>
+
           <p v-if="optionsPending" class="mt-3 text-sm text-slate-500">กำลังโหลดวิธีชำระ...</p>
           <p v-else-if="optionsError" class="mt-3 text-sm text-rose-600">{{ optionsError }}</p>
-          <div v-else class="mt-3 grid gap-2">
-            <label
+
+          <div v-else-if="choosingMethod" class="mt-3 grid gap-2">
+            <button
               v-for="option in options"
               :key="option.method"
-              class="flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition"
-              :class="option.method === method ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200 hover:border-blue-200'"
+              type="button"
+              class="flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition hover:border-blue-300 hover:bg-blue-50/60"
+              :class="option.method === method ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200'"
+              @click="selectMethod(option.method)"
             >
-              <input v-model="method" type="radio" name="payment-method" :value="option.method" class="h-4 w-4 accent-blue-600">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
                 <img v-if="PAYMENT_ICONS[option.method]" :src="PAYMENT_ICONS[option.method]" alt="" class="h-full w-full object-contain" width="40" height="40">
                 <svg v-else viewBox="0 0 24 24" class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -223,53 +236,74 @@
                 <span class="block font-extrabold text-blue-700">{{ formatBaht(option.total) }}</span>
                 <span v-if="option.fee_amount" class="block text-xs text-slate-400">รวมค่าธรรมเนียม {{ formatBaht(option.fee_amount) }}</span>
               </span>
-            </label>
-          </div>
-
-          <OnlinePaymentPanel
-            v-if="selectedOption && selectedType && selectedType !== 'transfer'"
-            :key="selectedOption.method"
-            :method="selectedOption.method"
-            :type="selectedType"
-            :label="selectedOption.label"
-            :base-path="paymentBasePath"
-            :total="selectedOption.total"
-            @paid="onPaid"
-          />
-        </div>
-
-        <div v-if="selectedOption?.method === 'bank_transfer'" class="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-          <h2 class="font-extrabold text-slate-900">โอนเงินแล้วอัปโหลดสลิป</h2>
-          <div v-if="bankAccountNumber" class="mt-3 rounded-2xl bg-blue-50 p-4 text-sm text-slate-700">
-            <p>{{ bankName }}</p>
-            <p>{{ bankAccountName }}</p>
-            <p class="text-lg font-extrabold text-slate-900">{{ bankAccountNumber }}</p>
-            <p class="mt-1">ยอดโอน {{ formatBaht(selectedOption.total) }}</p>
-          </div>
-          <p v-else class="mt-3 text-sm text-slate-500">
-            โอนเงินยอด {{ formatBaht(selectedOption.total) }} ตามบัญชีที่แจ้ง แล้วแนบสลิปด้านล่าง
-          </p>
-
-          <form class="mt-4 space-y-3" @submit.prevent="submitSlip">
-            <label class="block text-sm font-semibold text-slate-700">
-              สลิป
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="mt-1 block w-full text-sm font-normal" @change="onFile">
-            </label>
-            <label class="block text-sm font-semibold text-slate-700">
-              ข้อความถึงแอดมิน
-              <input v-model="note" maxlength="500" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 font-normal">
-            </label>
-            <p v-if="slipError" class="text-sm text-rose-600">{{ slipError }}</p>
-            <p v-if="slipSuccess" class="text-sm text-emerald-600">{{ slipSuccess }}</p>
-            <a v-if="order.payment?.slip_url" :href="order.payment.slip_url" target="_blank" rel="noopener" class="block text-sm font-bold text-blue-700">ดูสลิปที่ส่งแล้ว</a>
-            <button
-              type="submit"
-              class="rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:bg-slate-300"
-              :disabled="uploading"
-            >
-              {{ uploading ? 'กำลังส่งสลิป...' : 'ส่งสลิป' }}
             </button>
-          </form>
+          </div>
+
+          <template v-else-if="selectedOption">
+            <div class="mt-3 flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+                <img v-if="PAYMENT_ICONS[selectedOption.method]" :src="PAYMENT_ICONS[selectedOption.method]" alt="" class="h-full w-full object-contain" width="40" height="40">
+                <svg v-else viewBox="0 0 24 24" class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 9.5 12 4l9 5.5" />
+                  <path d="M4.5 10v8M9.5 10v8M14.5 10v8M19.5 10v8" />
+                  <path d="M3 20h18" />
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-bold text-slate-800">{{ selectedOption.label }}</span>
+                <span class="block text-xs text-slate-500">{{ selectedOption.fee_label || 'ไม่มีค่าธรรมเนียม' }}</span>
+              </span>
+              <span class="text-end">
+                <span class="block font-extrabold text-blue-700">{{ formatBaht(selectedOption.total) }}</span>
+                <span v-if="selectedOption.fee_amount" class="block text-xs text-slate-400">รวมค่าธรรมเนียม {{ formatBaht(selectedOption.fee_amount) }}</span>
+              </span>
+            </div>
+
+            <OnlinePaymentPanel
+              v-if="selectedType && selectedType !== 'transfer'"
+              :key="selectedOption.method"
+              :method="selectedOption.method"
+              :type="selectedType"
+              :label="selectedOption.label"
+              :base-path="paymentBasePath"
+              :total="selectedOption.total"
+              @paid="onPaid"
+            />
+
+            <div v-if="selectedOption.method === 'bank_transfer'" class="mt-4">
+              <h3 class="font-extrabold text-slate-900">โอนเงินแล้วอัปโหลดสลิป</h3>
+              <div v-if="bankAccountNumber" class="mt-3 rounded-2xl bg-blue-50 p-4 text-sm text-slate-700">
+                <p>{{ bankName }}</p>
+                <p>{{ bankAccountName }}</p>
+                <p class="text-lg font-extrabold text-slate-900">{{ bankAccountNumber }}</p>
+                <p class="mt-1">ยอดโอน {{ formatBaht(selectedOption.total) }}</p>
+              </div>
+              <p v-else class="mt-3 text-sm text-slate-500">
+                โอนเงินยอด {{ formatBaht(selectedOption.total) }} ตามบัญชีที่แจ้ง แล้วแนบสลิปด้านล่าง
+              </p>
+
+              <form class="mt-4 space-y-3" @submit.prevent="submitSlip">
+                <label class="block text-sm font-semibold text-slate-700">
+                  สลิป
+                  <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="mt-1 block w-full text-sm font-normal" @change="onFile">
+                </label>
+                <label class="block text-sm font-semibold text-slate-700">
+                  ข้อความถึงแอดมิน
+                  <input v-model="note" maxlength="500" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 font-normal">
+                </label>
+                <p v-if="slipError" class="text-sm text-rose-600">{{ slipError }}</p>
+                <p v-if="slipSuccess" class="text-sm text-emerald-600">{{ slipSuccess }}</p>
+                <a v-if="order.payment?.slip_url" :href="order.payment.slip_url" target="_blank" rel="noopener" class="block text-sm font-bold text-blue-700">ดูสลิปที่ส่งแล้ว</a>
+                <button
+                  type="submit"
+                  class="rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:bg-slate-300"
+                  :disabled="uploading"
+                >
+                  {{ uploading ? 'กำลังส่งสลิป...' : 'ส่งสลิป' }}
+                </button>
+              </form>
+            </div>
+          </template>
         </div>
       </template>
     </template>
@@ -391,6 +425,7 @@ const options = ref<PaymentOption[]>([])
 const optionsPending = ref(false)
 const optionsError = ref('')
 const method = ref<PaymentMethod | null>(null)
+const choosingMethod = ref(true)
 const autoLogin = ref(false)
 const loggingIn = ref(false)
 const loginError = ref('')
@@ -452,7 +487,19 @@ function pickMethod() {
   const preferred = order.value?.payment_status === 'awaiting_verification'
     ? 'bank_transfer'
     : lastMethod !== 'bank_transfer' ? lastMethod : null
-  method.value = options.value.find(option => option.method === preferred)?.method ?? options.value[0]?.method ?? null
+  method.value = options.value.find(option => option.method === preferred)?.method
+    ?? options.value[0]?.method
+    ?? null
+  choosingMethod.value = true
+}
+
+function selectMethod(next: PaymentMethod) {
+  method.value = next
+  choosingMethod.value = false
+}
+
+function changeMethod() {
+  choosingMethod.value = true
 }
 
 async function loadMemberOrder() {
