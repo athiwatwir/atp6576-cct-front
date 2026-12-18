@@ -74,14 +74,26 @@
               ซื้อเพิ่มตอนนี้ สิทธิ์จะต่อจากวันหมดอายุเดิม ({{ formatThaiDate(item.access_expires_at) }})
             </p>
           </div>
-          <button
-            type="button"
-            class="mt-5 inline-flex items-center gap-2 rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-200 transition hover:-translate-y-0.5 hover:bg-orange-600"
-            @click="addCatalog(item, chosenPlanId)"
-          >
-            <LearnIcon name="cart" class="h-4 w-4" />
-            {{ cartLabel }}
-          </button>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-orange-600 shadow-sm ring-1 ring-orange-200 transition hover:-translate-y-0.5 hover:bg-orange-50"
+              :aria-label="cartLabel"
+              :title="cartLabel"
+              @click="addCatalog(item, chosenPlanId)"
+            >
+              <ShoppingCart class="h-5 w-5" :stroke-width="2.2" />
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-200 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+              :disabled="buying"
+              @click="buyNowToCart(item)"
+            >
+              <CreditCard class="h-4 w-4" :stroke-width="2.2" />
+              {{ buying ? 'กำลังไปตะกร้า...' : 'ซื้อเลย' }}
+            </button>
+          </div>
         </template>
       </div>
       <div v-if="item.description" class="md:col-span-2 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
@@ -192,6 +204,7 @@
 </template>
 
 <script setup lang="ts">
+import { CreditCard, ShoppingCart } from '@lucide/vue'
 import { canRenew, planDurationLabel, type CatalogItem, type CourseChapter, type CourseVideo } from '@/composables/useCart'
 import { lessonClock } from '@/composables/useLessonPlayer'
 
@@ -217,9 +230,22 @@ const {
   replayTrial,
 } = useLessonPlayer(() => (props.item?.item_type === 'course' ? props.item.slug : ''))
 const clock = lessonClock
+const buying = ref(false)
 
 function goPlans() {
   nextTick(() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+}
+
+async function buyNowToCart(item: CatalogItem) {
+  if (buying.value) return
+  buying.value = true
+  try {
+    if (!addCatalog(item, chosenPlanId.value)) return
+    await navigateTo('/cart')
+  }
+  finally {
+    buying.value = false
+  }
 }
 
 function trialOf(chapter: CourseChapter) {

@@ -78,6 +78,7 @@ const links = [
   { label: 'คอร์สเรียน', to: '/courses' },
   { label: 'ข้อสอบ', to: '/exams' },
   { label: 'หนังสือ', to: '/books' },
+  { label: 'บทความ', to: '/articles' },
   { label: 'ทดลองเรียน', to: '/demo' },
   { label: 'ห้องเรียนของฉัน', to: '/home' },
   { label: 'รายการที่เลือก', to: '/cart' },

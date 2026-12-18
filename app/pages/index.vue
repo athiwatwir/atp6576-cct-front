@@ -54,9 +54,15 @@
     </section>
 
     <section id="courses" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
-      <CatalogGrid title="คอร์สเรียน" description="คอร์สและหลักสูตรที่เปิดขายทั้งหมด" :items="catalog"
+      <CatalogGrid title="คอร์สเรียน" description="คอร์สที่เปิดขายทั้งหมด" :items="courses"
         :pending="catalogPending" :failed="catalogFailed" purchasable heading="h2" icon="course"
         chip="bg-blue-100 text-blue-600" :columns="3" />
+    </section>
+
+    <section id="curriculums" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+      <CatalogGrid title="หลักสูตร" description="หลักสูตรแพ็กเกจที่เปิดขาย" :items="curriculums"
+        :pending="catalogPending" :failed="catalogFailed" purchasable heading="h2" icon="course"
+        chip="bg-sky-100 text-sky-600" :columns="3" />
     </section>
 
     <section id="exams" class="mx-auto max-w-6xl px-4 py-10 md:px-6">
@@ -70,48 +76,17 @@
 
     <HomeReviewSlider id="reviews" :reviews="reviews" :pending="reviewsPending" />
 
-    <section id="articles" v-if="articlesPending || articles.length || articlesFailed"
-      class="mx-auto max-w-6xl px-4 pb-12 md:px-6">
-      <h2 class="text-3xl font-extrabold text-slate-900">บทความ</h2>
-      <p class="mt-1 text-sm text-slate-500">เรื่องที่เผยแพร่ล่าสุด</p>
-      <p v-if="articlesFailed" class="mt-4 rounded-3xl bg-white p-6 text-sm text-slate-500 ring-1 ring-slate-100">
-        โหลดบทความไม่สำเร็จ</p>
-      <div v-else-if="articlesPending" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div v-for="index in 3" :key="index" class="h-40 animate-pulse rounded-3xl bg-white ring-1 ring-slate-100" />
-      </div>
-      <div v-else class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <NuxtLink v-for="article in articles" :key="article.id" :to="`/articles/${article.slug}`"
-          class="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-100">
-          <img v-if="article.image_url" :src="article.image_url" :alt="article.title"
-            class="aspect-[16/9] w-full object-cover">
-          <div class="p-4">
-            <p v-if="article.published_at" class="text-xs text-slate-400">{{ publishedLabel(article.published_at) }}</p>
-            <h3 class="mt-1 font-bold text-slate-800">{{ article.title }}</h3>
-            <p v-if="article.excerpt" class="mt-1 text-sm text-slate-500">{{ article.excerpt }}</p>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
-
-
+    <HomeArticleSection :articles="articles" :pending="articlesPending" :failed="articlesFailed" />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { ArticleSummary } from '@/components/landing/HomeArticleSection.vue'
 import type { HomeBanner } from '@/components/landing/HomeBannerSlider.vue'
 import type { HomeReview } from '@/components/landing/HomeReviewSlider.vue'
 import type { CatalogItem, StoreBook } from '@/composables/useCart'
 
 const { loggedIn } = useAuth()
-
-interface ArticleSummary {
-  id: number
-  slug: string
-  title: string
-  excerpt: string | null
-  image_url: string | null
-  published_at: string | null
-}
 
 definePageMeta({ layout: 'landing' })
 
@@ -146,6 +121,8 @@ const banners = computed(() => bannerResponse.value?.data ?? [])
 const reviews = computed(() => reviewResponse.value?.data ?? [])
 const books = computed(() => bookResponse.value?.data ?? [])
 const catalog = computed(() => catalogResponse.value?.data ?? [])
+const courses = computed(() => catalog.value.filter(item => item.item_type === 'course'))
+const curriculums = computed(() => catalog.value.filter(item => item.item_type === 'curriculum'))
 const exams = computed(() => examResponse.value?.data ?? [])
 const articles = computed(() => articleResponse.value?.data ?? [])
 const articlesFailed = computed(() => Boolean(articlesError.value))
@@ -153,12 +130,6 @@ const catalogFailed = computed(() => Boolean(catalogError.value))
 const examsFailed = computed(() => Boolean(examsError.value))
 const booksFailed = computed(() => Boolean(booksError.value))
 const bookTotal = computed(() => bookResponse.value?.meta?.total ?? books.value.length)
-
-function publishedLabel(value: string) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium' }).format(date)
-}
 
 const HERO_DECOS = [
   { icon: '✏️', style: 'top: -18px; inset-inline-end: 12%; --fd: 0s' },
