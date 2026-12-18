@@ -112,6 +112,13 @@ export interface PricePlan {
   effective_price: number
 }
 
+export interface PreviewVideo {
+  id: number
+  title: string
+  duration_seconds: number | null
+  video_url: string | null
+}
+
 export interface CatalogItem {
   item_type: 'course' | 'curriculum' | 'exam'
   id: number
@@ -121,6 +128,8 @@ export interface CatalogItem {
   short_description?: string | null
   description?: string | null
   thumbnail_url: string | null
+  has_preview_video?: boolean
+  preview_video?: PreviewVideo | null
   price: number
   sale_price: number | null
   effective_price: number

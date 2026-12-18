@@ -13,8 +13,27 @@
     <p v-else-if="failed || !item" class="mt-6 rounded-3xl bg-white p-6 text-sm text-slate-500 ring-1 ring-slate-100">ไม่พบรายการนี้</p>
     <div v-else class="mt-4 grid gap-6 md:grid-cols-[1.05fr_0.95fr]">
       <div class="overflow-hidden rounded-3xl bg-sky-50">
-        <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="item.name" class="aspect-[4/3] w-full object-cover">
-        <div v-else class="flex aspect-[4/3] items-center justify-center text-6xl" aria-hidden="true">{{ item.item_type === 'exam' ? '📝' : '📘' }}</div>
+        <div v-if="previewVideoUrl" class="relative bg-slate-900">
+          <video
+            :key="previewVideoUrl"
+            :src="previewVideoUrl"
+            :poster="item.thumbnail_url || undefined"
+            controls
+            controlslist="nodownload noremoteplayback"
+            disablepictureinpicture
+            disableremoteplayback
+            playsinline
+            preload="metadata"
+            class="aspect-video w-full bg-black"
+            @contextmenu.prevent
+          />
+          <span class="absolute start-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm">วิดีโอแนะนำ</span>
+          <p v-if="item.preview_video?.title" class="bg-slate-900/90 px-4 py-2.5 text-sm font-semibold text-white">{{ item.preview_video.title }}</p>
+        </div>
+        <template v-else>
+          <img v-if="item.thumbnail_url" :src="item.thumbnail_url" :alt="item.name" class="aspect-[4/3] w-full object-cover">
+          <div v-else class="flex aspect-[4/3] items-center justify-center text-6xl" aria-hidden="true">{{ item.item_type === 'exam' ? '📝' : '📘' }}</div>
+        </template>
       </div>
       <div>
         <p class="text-sm text-slate-400">{{ metaLine }}</p>
@@ -22,8 +41,9 @@
         <p v-if="item.code" class="mt-2 text-sm text-slate-400">รหัส {{ item.code }}</p>
         <p v-if="item.instructor" class="mt-1 text-sm text-slate-600">ผู้สอน {{ item.instructor.name }}</p>
         <p v-if="item.short_description" class="mt-3 text-slate-600">{{ item.short_description }}</p>
-        <div v-if="item.is_featured || item.is_trial_available || item.purchased" class="mt-3 flex flex-wrap gap-2">
+        <div v-if="item.is_featured || item.is_trial_available || item.has_preview_video || item.purchased" class="mt-3 flex flex-wrap gap-2">
           <span v-if="item.is_featured" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">แนะนำ</span>
+          <span v-if="item.has_preview_video" class="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700">มีวิดีโอแนะนำ</span>
           <span v-if="item.is_trial_available" class="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-700">ทดลองเรียนได้</span>
           <span v-if="item.purchased" class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
             {{ item.access_expires_at ? `มีสิทธิ์ถึง ${formatThaiDate(item.access_expires_at)}` : 'มีสิทธิ์แบบไม่จำกัดเวลา' }}
@@ -231,6 +251,12 @@ const {
 } = useLessonPlayer(() => (props.item?.item_type === 'course' ? props.item.slug : ''))
 const clock = lessonClock
 const buying = ref(false)
+
+const previewVideoUrl = computed(() => {
+  const preview = props.item?.preview_video
+  if (!props.item?.has_preview_video || !preview?.video_url) return null
+  return preview.video_url
+})
 
 function goPlans() {
   nextTick(() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
